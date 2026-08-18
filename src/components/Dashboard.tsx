@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Candidate, Stage } from '../types'
 import {
   addCandidate as storeAdd,
+  addCandidates as storeAddBulk,
   addNote as storeAddNote,
   deleteCandidate as storeDelete,
   loadCandidates,
@@ -9,6 +10,7 @@ import {
   saveCandidates,
   updateCandidate as storeUpdate,
 } from '../store'
+import type { BulkRow } from './BulkUpload'
 import { TopNav, type View } from './TopNav'
 import { HeroStrip } from './HeroStrip'
 import { PipelineOverview } from './PipelineOverview'
@@ -166,6 +168,10 @@ export function Dashboard() {
           }}
           onDelete={() => {}}
           onAddNote={() => {}}
+          onBulkAdd={(rows: BulkRow[]) => {
+            commit(storeAddBulk(candidates, rows))
+            setAdding(false)
+          }}
         />
       )}
     </div>

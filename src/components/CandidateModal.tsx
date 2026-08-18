@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Candidate } from '../types'
+import { BulkUpload, type BulkRow } from './BulkUpload'
 
 interface CandidateModalProps {
   candidate: Candidate | null
@@ -7,6 +8,7 @@ interface CandidateModalProps {
   onSave: (data: { name: string; email: string; role: string }) => void
   onDelete: (id: string) => void
   onAddNote: (id: string, text: string) => void
+  onBulkAdd?: (rows: BulkRow[]) => void
 }
 
 export function CandidateModal({
@@ -15,11 +17,13 @@ export function CandidateModal({
   onSave,
   onDelete,
   onAddNote,
+  onBulkAdd,
 }: CandidateModalProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('')
   const [note, setNote] = useState('')
+  const [tab, setTab] = useState<'single' | 'bulk'>('single')
 
   useEffect(() => {
     if (candidate) {
@@ -32,6 +36,7 @@ export function CandidateModal({
       setRole('')
     }
     setNote('')
+    setTab('single')
   }, [candidate])
 
   function handleSubmit(e: FormEvent) {
@@ -63,6 +68,30 @@ export function CandidateModal({
           </button>
         </header>
 
+        {!candidate && (
+          <div className="modal-tabs">
+            <button
+              type="button"
+              className={`modal-tab${tab === 'single' ? ' active' : ''}`}
+              onClick={() => setTab('single')}
+            >
+              Single
+            </button>
+            <button
+              type="button"
+              className={`modal-tab${tab === 'bulk' ? ' active' : ''}`}
+              onClick={() => setTab('bulk')}
+            >
+              Bulk upload
+            </button>
+          </div>
+        )}
+
+        {!candidate && tab === 'bulk' && onBulkAdd && (
+          <BulkUpload onAdd={onBulkAdd} />
+        )}
+
+        {(!candidate || tab === 'single') && (
         <form className="modal-form" onSubmit={handleSubmit}>
           <label>
             Name *
@@ -114,6 +143,7 @@ export function CandidateModal({
             )}
           </div>
         </form>
+        )}
 
         {candidate && (
           <>

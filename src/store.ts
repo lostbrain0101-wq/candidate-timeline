@@ -44,6 +44,28 @@ export function addCandidate(
   return [candidate, ...list]
 }
 
+export function addCandidates(
+  list: Candidate[],
+  rows: { name: string; email: string; role: string }[],
+): Candidate[] {
+  const now = Date.now()
+  const created: Candidate[] = rows.map((row) => ({
+    id: crypto.randomUUID(),
+    ...row,
+    stage: 'Applied',
+    notes: [],
+    history: [
+      createHistoryEvent(
+        'created',
+        'Candidate added to pipeline (bulk import)',
+      ),
+    ],
+    createdAt: now,
+    updatedAt: now,
+  }))
+  return [...created, ...list]
+}
+
 export function updateCandidate(
   list: Candidate[],
   id: string,
