@@ -9,16 +9,18 @@ import {
   saveCandidates,
   updateCandidate as storeUpdate,
 } from '../store'
-import { TopNav } from './TopNav'
+import { TopNav, type View } from './TopNav'
 import { HeroStrip } from './HeroStrip'
 import { PipelineOverview } from './PipelineOverview'
 import { RecentActivity } from './RecentActivity'
 import { Board } from './Board'
+import { CandidatesTable } from './CandidatesTable'
 import { CandidateModal } from './CandidateModal'
 import { SearchBar } from './SearchBar'
 
 export function Dashboard() {
   const [candidates, setCandidates] = useState<Candidate[]>(loadCandidates)
+  const [view, setView] = useState<View>('overview')
   const [query, setQuery] = useState('')
   const [stageFilter, setStageFilter] = useState<Stage | 'All'>('All')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -49,39 +51,86 @@ export function Dashboard() {
 
   return (
     <div className="dashboard">
-      <TopNav />
+      <TopNav active={view} onNavigate={setView} />
 
       <div className="dashboard-body">
-        <HeroStrip candidates={candidates} />
+        {view === 'overview' && (
+          <>
+            <HeroStrip candidates={candidates} />
+            <div className="analytics-row">
+              <PipelineOverview candidates={candidates} />
+              <RecentActivity candidates={candidates} />
+            </div>
+            <div className="pipeline-head">
+              <h2 className="panel-title">Pipeline board</h2>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => setAdding(true)}
+              >
+                + Add candidate
+              </button>
+            </div>
+            <SearchBar
+              query={query}
+              onQueryChange={setQuery}
+              stageFilter={stageFilter}
+              onStageFilterChange={setStageFilter}
+            />
+            <Board
+              candidates={filtered}
+              onOpen={setOpenId}
+              onMove={(id, to) => commit(storeMove(candidates, id, to))}
+            />
+          </>
+        )}
 
-        <div className="analytics-row">
-          <PipelineOverview candidates={candidates} />
-          <RecentActivity candidates={candidates} />
-        </div>
+        {view === 'pipeline' && (
+          <>
+            <div className="pipeline-head">
+              <h2 className="panel-title">Pipeline board</h2>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => setAdding(true)}
+              >
+                + Add candidate
+              </button>
+            </div>
+            <SearchBar
+              query={query}
+              onQueryChange={setQuery}
+              stageFilter={stageFilter}
+              onStageFilterChange={setStageFilter}
+            />
+            <Board
+              candidates={filtered}
+              onOpen={setOpenId}
+              onMove={(id, to) => commit(storeMove(candidates, id, to))}
+            />
+          </>
+        )}
 
-        <div className="pipeline-head">
-          <h2 className="panel-title">Pipeline board</h2>
-          <button
-            type="button"
-            className="primary"
-            onClick={() => setAdding(true)}
-          >
-            + Add candidate
-          </button>
-        </div>
-
-        <SearchBar
-          query={query}
-          onQueryChange={setQuery}
-          stageFilter={stageFilter}
-          onStageFilterChange={setStageFilter}
-        />
-
-        <Board
-          candidates={filtered}
-          onOpen={setOpenId}
-          onMove={(id, to) => commit(storeMove(candidates, id, to))}
-        />
+        {view === 'candidates' && (
+          <>
+            <div className="pipeline-head">
+              <h2 className="panel-title">All candidates</h2>
+              <span className="mono panel-tag">
+                {filtered.length} RECORD{filtered.length === 1 ? '' : 'S'}
+              </span>
+            </div>
+            <SearchBar
+              query={query}
+              onQueryChange={setQuery}
+              stageFilter={stageFilter}
+              onStageFilterChange={setStageFilter}
+            />
+            <CandidatesTable
+              candidates={filtered}
+              onOpen={setOpenId}
+            />
+          </>
+        )}
       </div>
 
       <footer className="footer mono">
