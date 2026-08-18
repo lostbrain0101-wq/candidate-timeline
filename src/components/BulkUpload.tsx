@@ -63,6 +63,18 @@ export function BulkUpload({ onAdd }: BulkUploadProps) {
     if (inputRef.current) inputRef.current.value = ''
   }
 
+  function downloadTemplate() {
+    const rows = [
+      { Name: 'Jane Smith', Email: 'jane.smith@example.com', Role: 'Frontend Engineer' },
+      { Name: 'John Doe', Email: 'john.doe@example.com', Role: 'Backend Engineer' },
+    ]
+    const sheet = XLSX.utils.json_to_sheet(rows)
+    sheet['!cols'] = [{ wch: 22 }, { wch: 30 }, { wch: 22 }]
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, sheet, 'Candidates')
+    XLSX.writeFile(workbook, 'candidate-upload-template.xlsx')
+  }
+
   return (
     <div className="bulk">
       <div className="bulk-actions">
@@ -78,6 +90,13 @@ export function BulkUpload({ onAdd }: BulkUploadProps) {
           />
           Choose Excel file
         </label>
+        <button
+          type="button"
+          className="file-pick"
+          onClick={downloadTemplate}
+        >
+          Download template
+        </button>
         {fileName && (
           <span className="mono file-name">{fileName}</span>
         )}
