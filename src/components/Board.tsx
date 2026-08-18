@@ -16,7 +16,12 @@ export function Board({ candidates, onOpen, onMove }: BoardProps) {
         return (
           <div className="column" key={stage}>
             <header className="column-header">
-              <h2>{stage}</h2>
+              <div className="column-title">
+                <span className="mono column-idx">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h2>{stage}</h2>
+              </div>
               <span className="count">{inColumn.length}</span>
             </header>
             <div className="column-body">
@@ -73,9 +78,9 @@ function CandidateCard({
         >
           ←
         </button>
-        <span className="notes-count">
-          {candidate.notes.length} note
-          {candidate.notes.length === 1 ? '' : 's'}
+        <span className="notes-count mono">
+          {candidate.notes.length} NOTE
+          {candidate.notes.length === 1 ? '' : 'S'}
         </span>
         <button
           type="button"

@@ -16,7 +16,11 @@ export function SearchBar({
 }: SearchBarProps) {
   return (
     <div className="search-bar">
+      <label className="search-label mono" htmlFor="search-input">
+        FILTER
+      </label>
       <input
+        id="search-input"
         className="search-input"
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
